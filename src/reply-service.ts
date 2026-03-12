@@ -1,9 +1,6 @@
 import { config } from "./config.js";
-import type {
-  NormalizedGroupMessage,
-  OpenClawRequest,
-  OpenClawResponse,
-} from "./types.js";
+import { requestOpenClaw } from "./openclaw-client.js";
+import type { NormalizedGroupMessage, OpenClawRequest } from "./types.js";
 
 const HELP_TEXT = [
   "可用触发方式：",
@@ -22,45 +19,6 @@ function buildFallbackReply(text: string): string {
   }
 
   return config.autoReplyTemplate.replace("{message}", text);
-}
-
-async function requestOpenClaw(
-  payload: OpenClawRequest,
-): Promise<string | null> {
-  if (!config.openClawApiUrl) {
-    return null;
-  }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(
-    () => controller.abort(),
-    config.openClawTimeoutMs,
-  );
-
-  try {
-    const response = await fetch(config.openClawApiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(config.openClawApiKey
-          ? { Authorization: `Bearer ${config.openClawApiKey}` }
-          : {}),
-      },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        `OpenClaw 请求失败: ${response.status} ${response.statusText}`,
-      );
-    }
-
-    const data = (await response.json()) as OpenClawResponse;
-    return data.reply?.trim() || null;
-  } finally {
-    clearTimeout(timeout);
-  }
 }
 
 export async function buildReply(

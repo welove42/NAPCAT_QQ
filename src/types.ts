@@ -49,4 +49,10 @@ export interface OpenClawRequest {
 
 export interface OpenClawResponse {
   reply?: string;
+  answer?: string;
+  content?: string;
+  message?: string;
+  output_text?: string;
+  data?: Record<string, unknown>;
+  choices?: Array<Record<string, unknown>>;
 }
